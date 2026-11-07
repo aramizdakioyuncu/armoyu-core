@@ -231,4 +231,17 @@ export class UserService extends BaseService {
   async getPopRankings(page: number, limit?: number): Promise<ServiceResponse<RankingUser[]>> {
     return this.version.getPopRankings(page, limit);
   }
+
+  /** Galeri yorumları (yalnızca yeni API) */
+  async getGalleryComments(itemId: string): Promise<ServiceResponse<any>> {
+    return this.usePreviousVersion ? this.createError('Eski API desteklemiyor') : (this.version as UserServiceV2).getGalleryComments(itemId);
+  }
+
+  async addGalleryComment(itemId: string, body: string): Promise<ServiceResponse<boolean>> {
+    return this.usePreviousVersion ? this.createError('Eski API desteklemiyor') : (this.version as UserServiceV2).addGalleryComment(itemId, body);
+  }
+
+  async deleteGalleryComment(commentId: string): Promise<ServiceResponse<boolean>> {
+    return this.usePreviousVersion ? this.createError('Eski API desteklemiyor') : (this.version as UserServiceV2).deleteGalleryComment(commentId);
+  }
 }

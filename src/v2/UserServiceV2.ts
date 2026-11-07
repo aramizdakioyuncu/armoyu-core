@@ -422,4 +422,36 @@ export class UserServiceV2 extends BaseService {
       return this.createError(error.message);
     }
   }
+
+  /** Galeri dosyasının yorumları (girişsiz okunur) */
+  async getGalleryComments(itemId: string): Promise<ServiceResponse<any>> {
+    try {
+      const response = await this.client.get<any>(`/v1/gallery/items/${encodeURIComponent(itemId)}/comments`);
+      return this.createSuccess(this.handle<any>(response), response?.aciklama);
+    } catch (error: any) {
+      return this.createError(error.message);
+    }
+  }
+
+  async addGalleryComment(itemId: string, body: string): Promise<ServiceResponse<boolean>> {
+    this.requireAuth();
+    try {
+      const response = await this.client.post<any>(`/v1/gallery/items/${encodeURIComponent(itemId)}/comments`, { body });
+      this.handle(response);
+      return this.createSuccess(true, response?.aciklama);
+    } catch (error: any) {
+      return this.createError(error.message);
+    }
+  }
+
+  async deleteGalleryComment(commentId: string): Promise<ServiceResponse<boolean>> {
+    this.requireAuth();
+    try {
+      const response = await this.client.delete<any>(`/v1/gallery/comments/${encodeURIComponent(commentId)}`);
+      this.handle(response);
+      return this.createSuccess(true, response?.aciklama);
+    } catch (error: any) {
+      return this.createError(error.message);
+    }
+  }
 }
