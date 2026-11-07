@@ -142,4 +142,41 @@ export class ChatServiceV2 extends BaseService {
       return this.createError(error.message);
     }
   }
+
+  /** Topluluk sohbetleri: herkese açık odalar (katıldım mı, üye sayısı, rolüm) */
+  async getCommunities(): Promise<ServiceResponse<Community[]>> {
+    this.requireAuth();
+    try {
+      const response = await this.client.get<any>('/v1/chat/communities');
+      return this.createSuccess(this.handle<Community[]>(response) ?? [], response?.aciklama);
+    } catch (error: any) {
+      return this.createError(error.message);
+    }
+  }
+
+  async joinCommunity(id: string): Promise<ServiceResponse<boolean>> {
+    this.requireAuth();
+    try {
+      const response = await this.client.post<any>(`/v1/chat/communities/${id}/join`, {});
+      this.handle(response);
+      return this.createSuccess(true, response?.aciklama);
+    } catch (error: any) {
+      return this.createError(error.message);
+    }
+  }
+
+  async leaveCommunity(id: string): Promise<ServiceResponse<boolean>> {
+    this.requireAuth();
+    try {
+      const response = await this.client.post<any>(`/v1/chat/communities/${id}/leave`, {});
+      this.handle(response);
+      return this.createSuccess(true, response?.aciklama);
+    } catch (error: any) {
+      return this.createError(error.message);
+    }
+  }
 }
+
+export type Community = {
+  id: string; title: string; description: string; memberCount: number; joined: boolean; myRole: string | null; banned: boolean; lastMessageAt: string | null;
+};

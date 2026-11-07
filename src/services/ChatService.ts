@@ -3,7 +3,7 @@ import { BaseService } from './BaseService';
 import { ApiClient } from '../api/ApiClient';
 import { ArmoyuLogger } from '../api/Logger';
 import { ChatServiceV1 } from '../v1/ChatServiceV1';
-import { ChatServiceV2 } from '../v2/ChatServiceV2';
+import { ChatServiceV2, Community } from '../v2/ChatServiceV2';
 
 /**
  * Service for managing real-time chat and private messaging.
@@ -66,5 +66,18 @@ export class ChatService extends BaseService {
    */
   async deleteMessage(messageId: number): Promise<ServiceResponse<boolean>> {
     return this.version.deleteMessage(messageId);
+  }
+
+  /** Topluluk sohbetleri (yalnızca yeni API) */
+  async getCommunities(): Promise<ServiceResponse<Community[]>> {
+    return this.version instanceof ChatServiceV2 ? this.version.getCommunities() : this.createError('Eski API desteklemiyor');
+  }
+
+  async joinCommunity(id: string): Promise<ServiceResponse<boolean>> {
+    return this.version instanceof ChatServiceV2 ? this.version.joinCommunity(id) : this.createError('Eski API desteklemiyor');
+  }
+
+  async leaveCommunity(id: string): Promise<ServiceResponse<boolean>> {
+    return this.version instanceof ChatServiceV2 ? this.version.leaveCommunity(id) : this.createError('Eski API desteklemiyor');
   }
 }

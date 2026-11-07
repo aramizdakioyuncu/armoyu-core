@@ -58,3 +58,4 @@ export interface GlobalStats {
 
 
 
+export type { Community } from './v2/ChatServiceV2';
